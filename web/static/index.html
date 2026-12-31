@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFC-MAS · Điều phối dữ liệu Trung tâm tài chính quốc tế</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/tailwind.css">
+<style>
+  :root{--ground:#E8EDF1;--paper:#F8FAFB;--ink:#10243A;--muted:#5A6B7D;--rule:#C9D3DC;--teal:#0A6C87;--green:#2B7A4B;--amber:#B26A00;--red:#B3261E;--violet:#5B4B8A}
+  html,body{background:var(--ground);color:var(--ink);font-family:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif}
+  .mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+  .panel{background:var(--paper);border:1px solid var(--rule)}
+  .btn{border:1px solid var(--ink);padding:.45rem .9rem;font-weight:500;font-size:.875rem;background:transparent;color:var(--ink);cursor:pointer}
+  .btn:hover{background:var(--ink);color:#fff}
+  .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:var(--teal);border-color:var(--teal)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .field{width:100%;border:1px solid var(--rule);background:#fff;padding:.45rem .6rem;font-size:.875rem}
+  .chip{display:inline-block;padding:.05rem .5rem;font-size:.75rem;border:1px solid currentColor}
+  .lv-LOW{color:var(--muted)}.lv-MEDIUM{color:var(--amber)}.lv-HIGH{color:var(--red)}.lv-CRITICAL{color:#fff;background:var(--red);border-color:var(--red)}
+  .node rect.body{fill:#fff;stroke:var(--rule);stroke-width:1}
+  .node.heavy rect.body{stroke:var(--ink);stroke-width:1.6}
+  .node .bar{transition:fill .3s}
+  .st-Idle .bar{fill:#9AA9B7}.st-Running .bar{fill:var(--teal)}.st-Warning .bar{fill:var(--amber)}.st-Completed .bar{fill:var(--green)}.st-Error .bar{fill:var(--red)}
+  .st-Running rect.body{stroke:var(--teal)}
+  .stub{stroke:var(--violet);stroke-width:1.4;fill:none;opacity:.35}
+  .stub.on{opacity:1;stroke-dasharray:5 4;animation:flow .8s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-18}}
+  @media (prefers-reduced-motion:reduce){.stub.on{animation:none}}
+  .drawer{transform:translateX(100%);transition:transform .22s ease}
+  .drawer.open{transform:none}
+  .log-row{border-bottom:1px solid #E1E7EC;padding:.28rem .6rem;font-size:.75rem;line-height:1.35}
+  .log-WARN{background:#FFF6E5}.log-ERROR{background:#FDECEA}
+  details>summary{cursor:pointer}
+  th{text-align:left;font-weight:600;font-size:.8rem;color:var(--muted);border-bottom:1px solid var(--rule);padding:.35rem .5rem}
+  td{padding:.4rem .5rem;border-bottom:1px solid #E1E7EC;font-size:.85rem;vertical-align:top}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="flex items-center justify-between px-5 py-3 border-b" style="border-color:var(--rule);background:var(--paper)">
+  <div class="flex items-baseline gap-3">
+    <h1 class="text-lg font-semibold tracking-tight">IFC-MAS</h1>
+    <span class="text-sm" style="color:var(--muted)">Điều phối 8 Agent cho Trung tâm tài chính quốc tế Việt Nam · TP.HCM và Đà Nẵng</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <span id="runChip" class="chip" style="color:var(--muted)">Chưa chạy</span>
+    <button class="btn" id="btnAI">Cấu hình AI</button>
+    <button class="btn" id="btnRules">Nạp luật</button>
+    <button class="btn" id="btnLogs">Logs <span id="logBadge" class="mono text-xs"></span></button>
+  </div>
+</header>
+
+<main class="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+  <section class="min-w-0 space-y-4">
+    <div class="panel">
+      <div class="px-4 pt-3 pb-1 flex items-baseline justify-between">
+        <h2 class="font-semibold">Mạch điều phối MCP</h2>
+        <span class="text-xs" style="color:var(--muted)">Viền đậm = Agent trọng điểm (A01, A05, A06, A07) · đường tím = tool-call tới MCP Server</span>
+      </div>
+      <div class="overflow-x-auto"><svg id="graph" viewBox="0 0 1040 430" class="min-w-[960px] w-full" role="img" aria-label="Sơ đồ 8 Agent và 3 MCP Server"></svg></div>
+    </div>
+
+    <div id="results" class="panel hidden">
+      <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color:var(--rule)">
+        <h2 class="font-semibold">Kết quả lượt chạy</h2>
+        <div class="flex items-center gap-2"><span class="chip" style="color:var(--amber)">PENDING_HUMAN_APPROVAL</span>
+          <a id="dl" class="btn btn-primary" href="#">Tải báo cáo Word</a></div>
+      </div>
+      <div id="stats" class="grid grid-cols-2 md:grid-cols-5 divide-x" style="--tw-divide-opacity:1"></div>
+      <div id="eval" class="hidden border-t p-4" style="border-color:var(--rule)">
+        <h3 class="font-medium mb-2 text-sm" id="evalTitle"></h3>
+        <div id="evalKpi" class="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 mb-3 text-sm"></div>
+        <div class="overflow-x-auto"><table class="w-full"><thead><tr><th>Mã dự án</th><th>Đơn vị đầu tư</th><th>Nguồn vốn</th><th>Cam kết (tỷ)</th><th>Giải ngân</th><th>Tiến độ</th><th>Cấp phép (ngày)</th><th>Phê duyệt vốn (ngày)</th><th>Việc làm +</th><th>Vi phạm</th></tr></thead><tbody id="evalRows"></tbody></table></div>
+      </div>
+      <div class="grid gap-0 md:grid-cols-2 border-t" style="border-color:var(--rule)">
+        <div class="p-4"><h3 class="font-medium mb-2 text-sm">Theo 5 trụ cột</h3><table class="w-full"><thead><tr><th>Trụ cột</th><th>Bản ghi</th><th>Tổng (tỷ VNĐ)</th></tr></thead><tbody id="pillars"></tbody></table></div>
+        <div class="p-4"><h3 class="font-medium mb-2 text-sm">Khử trùng lặp theo cơ quan</h3><table class="w-full"><thead><tr><th>Cơ quan</th><th>Gốc</th><th>Trùng</th><th>Duy nhất</th></tr></thead><tbody id="agencies"></tbody></table></div>
+      </div>
+      <div class="p-4 border-t" style="border-color:var(--rule)"><h3 class="font-medium mb-2 text-sm">Cảnh báo rủi ro AML/CFT</h3><div id="alerts" class="space-y-2"></div></div>
+    </div>
+  </section>
+
+  <aside class="space-y-4">
+    <div class="panel p-4">
+      <h2 class="font-semibold mb-3">Nạp dữ liệu quét</h2>
+      <label for="ptype" class="block text-sm mb-1">Loại dự án VIFC cần đánh giá</label>
+      <input id="ptype" class="field" value="dự án xanh" maxlength="80">
+      <p class="text-xs mt-1 mb-3" style="color:var(--muted)">Chỉ là ví dụ mô phỏng: đổi thành loại dự án khác, báo cáo tự đổi tiêu đề; hồ sơ nguồn không cần sửa.</p>
+      <label for="files" class="block text-sm mb-1">File Excel / Word / CSV (chọn nhiều file)</label>
+      <input id="files" type="file" multiple accept=".xlsx,.xlsm,.csv,.docx,.txt" class="field">
+      <label for="paste" class="block text-sm mt-3 mb-1">Hoặc dán dữ liệu báo cáo</label>
+      <textarea id="paste" rows="6" class="field mono" placeholder="Dán bảng (có dòng tiêu đề, phân tách bằng Tab, | hoặc ;) hoặc văn bản báo cáo tự do"></textarea>
+      <label class="flex items-start gap-2 text-sm mt-3"><input id="onlyUp" type="checkbox" class="mt-1"> <span>Chỉ quét phần vừa nạp (bỏ chọn: quét toàn bộ kho <span id="srcCount">0</span> file)</span></label>
+      <button id="btnRun" class="btn btn-primary w-full mt-3">Chạy quét quy trình</button>
+      <p id="runMsg" class="text-sm mt-2" style="color:var(--muted)"></p>
+    </div>
+    <div class="panel p-4">
+      <h2 class="font-semibold mb-2">Báo cáo đã xuất</h2>
+      <ul id="outs" class="text-sm space-y-1"></ul>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal cấu hình AI -->
+<div id="mAI" class="fixed inset-0 hidden items-center justify-center p-4" style="background:rgba(16,36,58,.45)">
+  <div class="panel w-full max-w-2xl max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+    <div class="flex items-center justify-between px-5 py-3 border-b" style="border-color:var(--rule)"><h2 id="aiTitle" class="font-semibold">Cấu hình AI cho từng Agent</h2><button class="btn" data-close="mAI">Đóng</button></div>
+    <div class="p-5 space-y-4">
+      <div><p class="text-sm mb-2">Áp dụng cho</p><div id="aiTargets" class="flex flex-wrap gap-2"></div></div>
+      <fieldset><legend class="text-sm mb-1">Loại AI (chọn 1)</legend>
+        <label class="mr-5 text-sm"><input type="radio" name="prov" value="gemini" checked> Gemini AI</label>
+        <label class="text-sm"><input type="radio" name="prov" value="local"> Local AI</label></fieldset>
+      <div id="boxGem" class="space-y-2">
+        <p class="text-sm" style="color:var(--muted)">3 key xoay vòng tuần tự để chia tải RPM; key gặp 429/503 tự nghỉ 60 giây.</p>
+        <div class="grid gap-2 sm:grid-cols-3">
+          <div><label class="text-xs" for="k1">Key 1</label><input id="k1" class="field mono" type="password" autocomplete="off"></div>
+          <div><label class="text-xs" for="k2">Key 2</label><input id="k2" class="field mono" type="password" autocomplete="off"></div>
+          <div><label class="text-xs" for="k3">Key 3</label><input id="k3" class="field mono" type="password" autocomplete="off"></div>
+        </div>
+        <div class="flex items-center gap-3"><button id="btnCheck" class="btn">Kiểm tra 3 Key &amp; Lấy phiên bản</button><span id="keyRes" class="text-sm flex gap-3"></span></div>
+        <div><label class="text-xs" for="gModel">Phiên bản model Gemini</label><select id="gModel" class="field"></select></div>
+      </div>
+      <div id="boxLoc" class="space-y-2 hidden">
+        <div><label class="text-xs" for="lUrl">Local Base URL</label><input id="lUrl" class="field mono" value="http://localhost:1234/v1"></div>
+        <div class="flex items-center gap-3"><button id="btnLocal" class="btn">Lấy danh sách model đang chạy</button><span id="locRes" class="text-sm"></span></div>
+        <div><label class="text-xs" for="lModel">Model local</label><select id="lModel" class="field"></select></div>
+      </div>
+      <div class="flex items-center gap-3 pt-2"><button id="btnSaveAI" class="btn btn-primary">Lưu cấu hình</button><span id="aiMsg" class="text-sm" style="color:var(--muted)"></span></div>
+      <table class="w-full"><thead><tr><th>Agent</th><th>AI</th><th>Model</th><th>Key</th></tr></thead><tbody id="aiTable"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal nạp luật -->
+<div id="mRules" class="fixed inset-0 hidden items-center justify-center p-4" style="background:rgba(16,36,58,.45)">
+  <div class="panel w-full max-w-3xl max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ruTitle">
+    <div class="flex items-center justify-between px-5 py-3 border-b" style="border-color:var(--rule)"><h2 id="ruTitle" class="font-semibold">Nạp luật: nén thành Rule Card và lập chỉ mục tìm kiếm lai</h2><button class="btn" data-close="mRules">Đóng</button></div>
+    <div class="p-5 space-y-3">
+      <div><label class="text-sm" for="ruName">Tên văn bản (tùy chọn)</label><input id="ruName" class="field" placeholder="Ví dụ: Nghị định 323/2025/NĐ-CP"></div>
+      <div><label class="text-sm" for="ruText">Nội dung quy định / luật</label><textarea id="ruText" rows="9" class="field" placeholder="Dán nguyên văn các Điều, Khoản cần nạp"></textarea></div>
+      <div class="flex items-center gap-3"><button id="btnCompress" class="btn btn-primary">Nén &amp; Lưu Luật</button><span id="ruMsg" class="text-sm" style="color:var(--muted)"></span></div>
+      <p class="text-xs" style="color:var(--muted)">Các thẻ có nguồn SEED_MINH_HOA chỉ là mẫu để chạy thử; hãy nạp văn bản gốc để thay thế.</p>
+      <table class="w-full"><thead><tr><th>Mã</th><th>Chủ đề</th><th>Ngưỡng (tỷ)</th><th>Nguồn</th></tr></thead><tbody id="ruTable"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- Logs drawer -->
+<aside id="logs" class="drawer fixed top-0 right-0 h-full w-full max-w-[640px] flex flex-col" style="background:var(--paper);border-left:1px solid var(--ink);z-index:40" aria-label="Nhật ký chẩn đoán">
+  <div class="flex items-center justify-between px-4 py-2 border-b" style="border-color:var(--rule)">
+    <h2 class="font-semibold">Logs chẩn đoán</h2>
+    <div class="flex items-center gap-2"><select id="logAgent" class="field !w-auto"></select><label class="text-xs"><input id="logWarn" type="checkbox"> chỉ cảnh báo/lỗi</label><button class="btn" id="btnLogClose">Đóng</button></div>
+  </div>
+  <div id="keyStrip" class="px-4 py-1 text-xs mono border-b" style="border-color:var(--rule);color:var(--muted)"></div>
+  <div id="logBody" class="flex-1 overflow-y-auto mono"></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+{
+ "updated": "2026-12-09 21:33:57",
+ "rules": [
+  {
+   "rule_id": "AML-CASH-REPORT",
+   "topic": "Báo cáo giao dịch tiền mặt giá trị lớn",
+   "legal_terms": [
+    "giao dịch có giá trị lớn",
+    "báo cáo giao dịch",
+    "tiền mặt",
+    "ngưỡng báo cáo"
+   ],
+   "business_synonyms": [
+    "thu chi tiền mặt",
+    "nộp rút tiền mặt",
+    "giao dịch quỹ",
+    "tiền mặt lớn"
+   ],
+   "soft_threshold": 0.4,
+   "description": "Giao dịch tiền mặt đạt/vượt ngưỡng phải báo cáo cơ quan chức năng. Ngưỡng 0,4 tỷ VNĐ chỉ là giá trị minh họa.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "AML-STRUCTURING",
+   "topic": "Chia nhỏ giao dịch để tránh ngưỡng báo cáo",
+   "legal_terms": [
+    "giao dịch đáng ngờ",
+    "né tránh báo cáo",
+    "chia nhỏ giao dịch"
+   ],
+   "business_synonyms": [
+    "tách lệnh",
+    "giao dịch nhỏ lẻ liên tiếp",
+    "dưới ngưỡng",
+    "smurfing",
+    "chia nhỏ dòng vốn"
+   ],
+   "soft_threshold": 0.4,
+   "description": "Nhiều giao dịch sát dưới ngưỡng trong thời gian ngắn của cùng đối tượng là dấu hiệu đáng ngờ cần báo cáo.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "AML-CIRCULAR",
+   "topic": "Luân chuyển vốn vòng tròn không có mục đích kinh tế rõ ràng",
+   "legal_terms": [
+    "giao dịch đáng ngờ",
+    "không có mục đích kinh tế rõ ràng",
+    "dòng tiền quay vòng"
+   ],
+   "business_synonyms": [
+    "chuyển tiền qua lại",
+    "vốn góp quay vòng",
+    "round-tripping",
+    "công ty sân sau",
+    "chuyển vốn vòng tròn"
+   ],
+   "soft_threshold": null,
+   "description": "Dòng vốn quay về chủ thể ban đầu qua các bên trung gian với giá trị xấp xỉ nhau cần được rà soát.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "AML-CDD",
+   "topic": "Nhận biết khách hàng và chủ sở hữu hưởng lợi",
+   "legal_terms": [
+    "nhận biết khách hàng",
+    "chủ sở hữu hưởng lợi",
+    "cập nhật thông tin khách hàng"
+   ],
+   "business_synonyms": [
+    "KYC",
+    "xác minh danh tính",
+    "chủ sở hữu thực sự",
+    "hồ sơ khách hàng"
+   ],
+   "soft_threshold": null,
+   "description": "Tổ chức báo cáo phải nhận biết, xác minh khách hàng và chủ sở hữu hưởng lợi; tăng cường với đối tượng rủi ro cao.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "AML-OUTLIER",
+   "topic": "Giao dịch bất thường so với hồ sơ hoạt động",
+   "legal_terms": [
+    "giao dịch bất thường",
+    "phù hợp với hoạt động kinh doanh"
+   ],
+   "business_synonyms": [
+    "quy mô lớn bất thường",
+    "giá trị đột biến",
+    "vượt xa thông lệ",
+    "ngoại lai"
+   ],
+   "soft_threshold": null,
+   "description": "Giao dịch có quy mô vượt xa mặt bằng chung hoặc không phù hợp hồ sơ hoạt động cần được giám sát tăng cường.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "VIFC-REPORT",
+   "topic": "Chế độ báo cáo số liệu của thành viên Trung tâm tài chính quốc tế",
+   "legal_terms": [
+    "chế độ báo cáo",
+    "thành viên trung tâm tài chính quốc tế",
+    "cung cấp thông tin"
+   ],
+   "business_synonyms": [
+    "báo cáo định kỳ",
+    "nộp số liệu",
+    "đối chiếu số liệu giữa hai địa điểm",
+    "TP.HCM Đà Nẵng"
+   ],
+   "soft_threshold": null,
+   "description": "Số liệu báo cáo phải đầy đủ, thống nhất đơn vị và đối chiếu được giữa các bên công bố tại hai địa điểm.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "VIFC-DISB",
+   "topic": "Giải ngân vốn đúng mục đích và tiến độ",
+   "legal_terms": [
+    "giải ngân",
+    "đúng mục đích",
+    "tiến độ giải ngân"
+   ],
+   "business_synonyms": [
+    "giải ngân vượt cam kết",
+    "tỷ lệ giải ngân",
+    "thanh toán vốn",
+    "vốn cam kết"
+   ],
+   "soft_threshold": null,
+   "description": "Số vốn giải ngân không được vượt vốn đã cam kết/phê duyệt và phải đúng mục đích sử dụng.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "VIFC-PROJECT-COMPLIANCE",
+   "topic": "Tuân thủ pháp luật và khắc phục vi phạm của dự án đầu tư",
+   "legal_terms": [
+    "vi phạm",
+    "xử lý vi phạm",
+    "khắc phục vi phạm",
+    "an toàn lao động",
+    "chế độ báo cáo tiến độ"
+   ],
+   "business_synonyms": [
+    "chưa khắc phục",
+    "vi phạm nhiều lần",
+    "bị phạt tiền",
+    "thi công sai thiết kế",
+    "chậm báo cáo tiến độ",
+    "tuân thủ"
+   ],
+   "soft_threshold": null,
+   "description": "Chủ đầu tư phải tuân thủ quy định khi triển khai dự án và khắc phục vi phạm đúng hạn; vi phạm lặp lại hoặc chưa khắc phục cần được giám sát tăng cường.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "VIFC-PROCEDURE-TIME",
+   "topic": "Thời hạn giải quyết thủ tục hành chính: cấp phép dự án và phê duyệt hồ sơ cấp vốn",
+   "legal_terms": [
+    "thời hạn giải quyết",
+    "thủ tục hành chính",
+    "cấp phép đầu tư",
+    "hồ sơ đầy đủ",
+    "phê duyệt hồ sơ"
+   ],
+   "business_synonyms": [
+    "thời gian cấp phép",
+    "thời gian phê duyệt",
+    "số ngày xử lý hồ sơ",
+    "hiệu quả quản lý thủ tục"
+   ],
+   "soft_threshold": null,
+   "description": "Thời hạn tính từ ngày cơ quan nhận đủ hồ sơ hợp lệ đến ngày có kết quả; thời hạn cụ thể cần đối chiếu văn bản hiện hành.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "VIFC-PROJECT-DISB-CONDITION",
+   "topic": "Điều kiện giải ngân theo tiến độ và giấy phép dự án",
+   "legal_terms": [
+    "điều kiện giải ngân",
+    "giải ngân theo tiến độ",
+    "giấy phép đầu tư",
+    "sử dụng vốn đúng mục đích"
+   ],
+   "business_synonyms": [
+    "giải ngân trước cấp phép",
+    "giải ngân vượt tiến độ",
+    "nghiệm thu khối lượng",
+    "giải ngân sớm"
+   ],
+   "soft_threshold": null,
+   "description": "Việc giải ngân phải gắn với giấy phép, khối lượng thực hiện/tiến độ và đúng mục đích; giải ngân vượt tiến độ cần được xác minh.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  },
+  {
+   "rule_id": "VIFC-FX",
+   "topic": "Giao dịch ngoại hối và dòng vốn đầu tư nước ngoài",
+   "legal_terms": [
+    "ngoại hối",
+    "vốn đầu tư nước ngoài",
+    "chuyển vốn"
+   ],
+   "business_synonyms": [
+    "USD",
+    "FDI",
+    "vốn ngoại",
+    "góp vốn nước ngoài",
+    "ngoại tệ"
+   ],
+   "soft_threshold": null,
+   "description": "Dòng vốn ngoại tệ/FDI phải minh bạch nguồn gốc, đúng quy định quản lý ngoại hối.",
+   "source_ref": "SEED_MINH_HOA - cần đối chiếu/thay bằng văn bản gốc qua Ô Nạp Luật"
+  }
+ ]
+}

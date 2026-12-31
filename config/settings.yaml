@@ -1,0 +1,112 @@
+app:
+  host: 127.0.0.1
+  port: 8000
+
+paths:
+  storage: data/local_server_storage
+  knowledge: data/knowledge_base
+  outputs: data/outputs
+
+thresholds:
+  tolerance: 0.03            # dung sai mềm ±3% cho đối chiếu / khử trùng lặp
+  fuzzy: 0.75                # ngưỡng mềm đối sánh mờ
+  entity_merge: 0.92         # >= ngưỡng này: gộp thực thể tự động; 0.75-0.92: hỏi AI
+  semantic_dedupe: 0.80      # cosine mô tả để coi là cùng giao dịch
+  dedupe_days: 45
+  disb_progress_gap: 0.15    # A07: giải ngân vượt tiến độ thi công >= 15 điểm % thì cảnh báo
+  cross_band: 0.25           # A04: chênh lệch <= 25% mới coi là cùng một khoản để đối chiếu
+  outlier_mz: 3.5            # modified z-score (trên log10 giá trị)
+  cash_report_bn: 0.4        # 400 triệu VNĐ, đơn vị tỷ VNĐ (ngưỡng minh họa, xem Rule Card)
+  structuring_ratio: 0.80    # giao dịch trong [80%, 100%) ngưỡng được coi là "sát ngưỡng"
+  structuring_window_days: 3
+  structuring_min_count: 3
+  cycle_max_len: 4
+  cycle_window_days: 30
+  cycle_amount_tol: 0.05
+
+llm:
+  cooldown_seconds: 60
+  timeout_seconds: 90
+  local_timeout_seconds: 240
+  max_output_tokens: 8192
+
+currency:
+  target_unit: "tỷ VNĐ"
+  fx_usd_vnd: 25500
+
+pillars:
+  FDI_QUY:
+    label: "Thu hút đầu tư (FDI/quỹ)"
+    keywords: ["fdi","von dau tu nuoc ngoai","thu hut dau tu","cap phep","dang ky dau tu","nha dau tu","quy dau tu","gop von","von gop","mua co phan","von dang ky","investment","fund"]
+  VAY_VON:
+    label: "Vay vốn ngân hàng"
+    keywords: ["vay von","tin dung","khoan vay","cho vay","du no","han muc tin dung","ngan hang cho vay","lai suat","loan","credit"]
+  TANG_TRUONG:
+    label: "Tăng trưởng kinh tế"
+    keywords: ["tang truong","grdp","gdp","gia tri tang them","chi tieu kinh te","doanh thu","growth"]
+  GIAI_NGAN:
+    label: "Giải ngân vốn"
+    keywords: ["giai ngan","da giai ngan","von cam ket","ty le giai ngan","thanh toan","tam ung","disburse"]
+  DU_AN_VIEC_LAM:
+    label: "Dự án đầu tư & việc làm"
+    keywords: ["du an","chu dau tu","lao dong","viec lam","khoi cong","tuyen dung","nhan su","job","project"]
+
+# Thứ tự ưu tiên khi chọn bản ghi gốc lúc gộp (khớp chuỗi đã bỏ dấu)
+source_priority: ["so tai chinh","bo ","cuc ","ban quan ly","ngan hang","quy ","chung khoan"]
+
+entity_aliases:
+  "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)": ["vietcombank","vcb","ngan hang ngoai thuong"]
+  "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)": ["bidv","ngan hang dau tu va phat trien"]
+  "Ngân hàng TMCP Công thương Việt Nam (VietinBank)": ["vietinbank","ngan hang cong thuong"]
+  "Ngân hàng TMCP Kỹ thương Việt Nam (Techcombank)": ["techcombank","tcb","ngan hang ky thuong"]
+
+# Đồng nghĩa tên cột (đã bỏ dấu, chữ thường). Khóa = trường chuẩn của UnifiedRawRecord
+column_synonyms:
+  entity_name: ["ten don vi","ten doanh nghiep","ten nha dau tu","nha dau tu","don vi","doanh nghiep","khach hang","ten khach hang","ten to chuc","chu the","chu dau tu","ben chuyen","ten cong ty","chi tieu","entity","company","investor","borrower"]
+  counterparty: ["doi tac","ben nhan","ben thu huong","ben doi ung","doanh nghiep nhan von","ngan hang cho vay","ben nhan von","counterparty","beneficiary","lender"]
+  project_name: ["ten du an","du an","project"]
+  category_hint: ["loai hinh","loai giao dich","nhom","hinh thuc","phan loai","linh vuc","muc dich","type","category"]
+  description: ["noi dung","dien giai","mo ta","ghi chu","description","note"]
+  site: ["dia diem","dia ban","khu vuc","co so","dia phuong","site"]
+  tx_id: ["ma giao dich","so chung tu","ma gd","ma so","tx id","id"]
+  amount: ["so tien","gia tri","von dang ky","tong von","tong von dau tu","von dau tu","so tien vay","tri gia","so von","amount","value"]
+  committed_amount: ["von cam ket","han muc","so tien duoc duyet","von phe duyet","committed"]
+  disbursed_amount: ["da giai ngan","so tien giai ngan","giai ngan luy ke","giai ngan","disbursed"]
+  date: ["ngay","thoi gian","ngay giao dich","ngay ky","ngay giai ngan","ngay cap phep","ngay khoi cong","ky bao cao","thang","date"]
+  growth_pct: ["tang truong","ty le tang truong","growth"]
+  jobs: ["so lao dong","viec lam","lao dong","so viec lam tao ra","jobs"]
+  unit_col: ["don vi tinh","tien te","loai tien","dvt","currency","unit"]
+
+# ---------- Chế độ HỒ SƠ DỰ ÁN (đánh giá một loại dự án mà VIFC phải thẩm định) ----------
+report_profile:
+  project_type_label: "dự án xanh"      # chỉ là VÍ DỤ MÔ PHỎNG; đổi theo loại dự án VIFC cần đánh giá (cũng đổi được trên giao diện)
+  sla_days:                              # thời hạn xử lý chuẩn (ngày). null = chưa quy định -> báo cáo chỉ mô tả, không kết luận đạt/không đạt
+    permit: null
+    funding_approval: null
+  report1_title: "Đánh giá tình hình cung cấp tín dụng và hiệu quả đạt được cho {project_type}"
+  report2_title: "Đánh giá mức độ hiệu quả thời gian quản lý, xử lý thủ tục của VIFC"
+
+# Đồng nghĩa tên cột hồ sơ dự án (đã bỏ dấu, chữ thường, bỏ phần trong ngoặc đơn)
+dossier_columns:
+  project_id: ["ma so du an", "ma du an"]
+  project_name: ["ten du an"]
+  investor_name: ["ten don vi dau tu", "don vi dau tu", "chu dau tu", "ten nha dau tu"]
+  tax_id: ["ma so thue", "mst"]
+  funder_name: ["ngan hang cap von", "cong ty chung khoan to chuc phat hanh", "to chuc cap von", "don vi cap von", "ngan hang cho vay"]
+  tranche: ["dot phat hanh", "dot giai ngan"]
+  filing_date: ["ngay nop ho so day du", "ngay nop ho so"]
+  approval_date: ["ngay phe duyet"]
+  committed: ["so von cam ket", "von cam ket"]
+  first_disb_date: ["ngay giai ngan dau tien", "ngay bat dau giai ngan"]
+  disbursed: ["so von da giai ngan", "von da giai ngan"]
+  status: ["tinh trang ho so", "tinh trang"]
+  permit_filing_date: ["ngay nop ho so xin cap phep day du", "ngay nop ho so xin cap phep"]
+  permit_date: ["ngay cap phep"]
+  progress_pct: ["tien do hoan thanh", "tien do"]
+  progress_date: ["ngay cap nhat tien do"]
+  jobs_before: ["so lao dong truoc khi trien khai du an", "so lao dong truoc khi trien khai"]
+  jobs_now: ["so lao dong hien tai cua du an", "so lao dong hien tai"]
+  detected_date: ["ngay phat hien"]
+  violation_content: ["noi dung vi pham"]
+  penalty: ["muc xu ly"]
+  remedy_status: ["tinh trang khac phuc"]

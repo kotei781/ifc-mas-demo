@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+config/ai_config.local.json
+data/outputs/*.docx
+data/local_server_storage/*
+!data/local_server_storage/.gitkeep

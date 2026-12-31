@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ifc-mas-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/state
+    envVars:
+      - key: PYTHONUTF8
+        value: "1"
+      - key: IFC_PUBLIC_DEMO
+        value: "1"

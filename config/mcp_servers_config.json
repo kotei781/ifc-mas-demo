@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "local_data": {
+      "command": "python",
+      "args": ["mcp_servers/local_data_server.py"],
+      "description": "Quét thư mục server local, đọc Excel/Word/CSV, tính toán pandas/numpy"
+    },
+    "vifc_knowledge": {
+      "command": "python",
+      "args": ["mcp_servers/vifc_knowledge_server.py"],
+      "description": "Kho Rule Card nén + truy xuất lai (vector nhẹ + fuzzy + dung sai số học)"
+    },
+    "office_export": {
+      "command": "python",
+      "args": ["mcp_servers/office_export_server.py"],
+      "description": "Xuất báo cáo Word (.docx) tiếng Việt chuẩn hành chính"
+    }
+  }
+}
